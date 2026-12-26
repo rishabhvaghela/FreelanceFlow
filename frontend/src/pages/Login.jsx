@@ -209,7 +209,7 @@ function Login() {
                             className="flex w-full items-center justify-center gap-2 py-3.5 text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
                             style={{
                                 background: "var(--accent)",
-                                color: "var(--accent-foreground)",
+                                color: "var(--bg)",
                                 boxShadow: "0 0 25px var(--glow)",
                             }}
                         >
@@ -239,11 +239,6 @@ function Login() {
                         </Link>
                     </div>
                 </div>
-
-                {/* Footer */}
-                <p className="mt-7 text-center text-xs text-[var(--muted)]">
-                    © {new Date().getFullYear()} FreelanceFlow. All rights reserved.
-                </p>
             </motion.div>
         </div>
     );

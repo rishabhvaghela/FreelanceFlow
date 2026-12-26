@@ -227,7 +227,7 @@ function Register() {
                             className="flex w-full items-center justify-center gap-2 py-3.5 text-sm font-semibold transition-opacity disabled:opacity-60"
                             style={{
                                 background: "var(--accent)",
-                                color: "var(--accent-foreground)",
+                                color: "var(--bg)",
                             }}
                         >
                             {loading ? (
