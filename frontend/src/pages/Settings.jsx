@@ -21,8 +21,8 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import api from "../services/api";
-import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/ThemeContext";
+import { useAuth } from "../context/useAuth";
+import { useTheme } from "../context/useTheme";
 
 const sections = [
     { id: "profile", label: "Profile", icon: UserRound },

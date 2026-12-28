@@ -9,17 +9,14 @@ import {
     Plus,
     Trash2,
     Search,
-    CalendarDays,
-    BriefcaseBusiness,
     CircleDollarSign,
-    TrendingUp,
     LoaderCircle,
     X,
     Receipt,
 } from "lucide-react";
 
 import api from "../services/api";
-import { useConfirmDialog } from "../context/ConfirmDialogContext";
+import { useConfirmDialog } from "../context/useConfirmDialog";
 import toast from "../utils/toast.js";
 
 const formatDuration = (seconds = 0) => {
@@ -99,8 +96,6 @@ export default function TimeTracking() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    const [now, setNow] = useState(Date.now());
-
     const getErrorMessage = (err) =>
         err.response?.data?.message ||
         err.response?.data?.error ||
@@ -157,13 +152,76 @@ export default function TimeTracking() {
     }, []);
 
     useEffect(() => {
-        loadData();
-    }, [loadData]);
+        let cancelled = false;
+
+        const loadInitialData = async () => {
+            try {
+                setError("");
+
+                const [
+                    entryResponse,
+                    timerResponse,
+                    projectResponse,
+                    taskResponse,
+                ] = await Promise.all([
+                    api.get("/time-entries"),
+                    api.get("/time-entries/running"),
+                    api.get("/projects"),
+                    api.get("/tasks"),
+                ]);
+
+                const entryData =
+                    entryResponse.data.entries ||
+                    entryResponse.data.timeEntries ||
+                    entryResponse.data.data ||
+                    [];
+
+                const projectData =
+                    projectResponse.data.projects ||
+                    projectResponse.data.data ||
+                    [];
+
+                const taskData =
+                    taskResponse.data.tasks ||
+                    taskResponse.data.data ||
+                    [];
+
+                const timerData =
+                    timerResponse.data.entry ||
+                    timerResponse.data.timer ||
+                    timerResponse.data.timeEntry ||
+                    null;
+
+                if (!cancelled) {
+                    setEntries(Array.isArray(entryData) ? entryData : []);
+                    setProjects(Array.isArray(projectData) ? projectData : []);
+                    setTasks(Array.isArray(taskData) ? taskData : []);
+                    setRunningTimer(timerData);
+
+                    if (timerData) {
+                        setElapsed(getDuration(timerData));
+                    }
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setError(getErrorMessage(err));
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void loadInitialData();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setNow(Date.now());
-
             if (runningTimer) {
                 setElapsed(getDuration(runningTimer));
             }
@@ -375,8 +433,9 @@ export default function TimeTracking() {
         });
     }, [entries, search, filter]);
 
-    const completedEntries = entries.filter(
-        (entry) => entry.status === "stopped"
+    const completedEntries = useMemo(
+        () => entries.filter((entry) => entry.status === "stopped"),
+        [entries]
     );
 
     const totalSeconds = completedEntries.reduce(

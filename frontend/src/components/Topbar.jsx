@@ -11,8 +11,8 @@ import {
     User,
 } from "lucide-react";
 
-import { useTheme } from "../context/ThemeContext";
-import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/useTheme";
+import { useAuth } from "../context/useAuth";
 import api from "../services/api";
 
 const pageNames = {

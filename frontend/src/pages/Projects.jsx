@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
-import { useConfirmDialog } from "../context/ConfirmDialogContext";
+import { useConfirmDialog } from "../context/useConfirmDialog";
 import toast from "../utils/toast.js";
 
 const emptyForm = {
@@ -76,30 +76,39 @@ export default function Projects() {
     const [editingProject, setEditingProject] = useState(null);
     const [form, setForm] = useState(emptyForm);
 
-    const loadData = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const [projectResponse, clientResponse] = await Promise.all([
-                api.get("/projects"),
-                api.get("/clients"),
-            ]);
-
-            setProjects(projectResponse.data.projects || []);
-            setClients(clientResponse.data.clients || []);
-        } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                "Unable to load projects. Please try again."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        loadData();
+        let cancelled = false;
+
+        const loadProjects = async () => {
+            try {
+                const [projectResponse, clientResponse] = await Promise.all([
+                    api.get("/projects"),
+                    api.get("/clients"),
+                ]);
+
+                if (!cancelled) {
+                    setProjects(projectResponse.data.projects || []);
+                    setClients(clientResponse.data.clients || []);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err.response?.data?.message ||
+                        "Unable to load projects. Please try again."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void loadProjects();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const filteredProjects = useMemo(() => {

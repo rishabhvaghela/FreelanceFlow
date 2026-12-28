@@ -200,7 +200,6 @@ export default function Dashboard() {
     // Dashboard calculations
     const analytics = useMemo(() => {
         const {
-            clients,
             projects,
             tasks,
             timeEntries,

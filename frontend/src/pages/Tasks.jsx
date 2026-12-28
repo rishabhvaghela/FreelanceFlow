@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
-import { useConfirmDialog } from "../context/ConfirmDialogContext";
+import { useConfirmDialog } from "../context/useConfirmDialog";
 import toast from "../utils/toast.js";
 
 const emptyForm = {
@@ -128,7 +128,48 @@ export default function Tasks() {
     };
 
     useEffect(() => {
-        loadData();
+        let cancelled = false;
+
+        const loadInitialData = async () => {
+            try {
+                const [taskResponse, projectResponse] = await Promise.all([
+                    api.get("/tasks"),
+                    api.get("/projects"),
+                ]);
+
+                const taskData =
+                    taskResponse.data.tasks ||
+                    taskResponse.data.data ||
+                    [];
+
+                const projectData =
+                    projectResponse.data.projects ||
+                    projectResponse.data.data ||
+                    [];
+
+                if (!cancelled) {
+                    setTasks(Array.isArray(taskData) ? taskData : []);
+                    setProjects(Array.isArray(projectData) ? projectData : []);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err.response?.data?.message ||
+                        "Unable to load tasks. Please try again."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void loadInitialData();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     // Search and filters

@@ -20,7 +20,7 @@ import {
 import { createPortal } from "react-dom";
 
 import api from "../services/api";
-import { useConfirmDialog } from "../context/ConfirmDialogContext";
+import { useConfirmDialog } from "../context/useConfirmDialog";
 import toast from "../utils/toast.js";
 
 const today = new Date().toISOString().split("T")[0];
@@ -146,8 +146,6 @@ export default function Invoices() {
     // Fetch invoices, clients and projects
     const fetchData = async () => {
         try {
-            setLoading(true);
-
             const [
                 invoiceResponse,
                 clientResponse,
@@ -172,7 +170,44 @@ export default function Invoices() {
     };
 
     useEffect(() => {
-        fetchData();
+        let cancelled = false;
+
+        const loadInitialData = async () => {
+            try {
+                const [
+                    invoiceResponse,
+                    clientResponse,
+                    projectResponse,
+                ] = await Promise.all([
+                    api.get("/invoices"),
+                    api.get("/clients"),
+                    api.get("/projects"),
+                ]);
+
+                if (!cancelled) {
+                    setInvoices(invoiceResponse.data.invoices || []);
+                    setClients(clientResponse.data.clients || []);
+                    setProjects(projectResponse.data.projects || []);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    toast.error(
+                        "Unable to load invoices",
+                        err.response?.data?.message || "Please try again."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void loadInitialData();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     // Search and status filtering
@@ -737,9 +772,8 @@ export default function Invoices() {
 
                                         <td className="px-5 py-4">
                                             <span
-                                                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
-                                                    statusStyles[invoice.status] || statusStyles.draft
-                                                }`}
+                                                className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold capitalize ${statusStyles[invoice.status] || statusStyles.draft
+                                                    }`}
                                             >
                                                 {invoice.status}
                                             </span>
@@ -1214,9 +1248,8 @@ export default function Invoices() {
                                     </p>
 
                                     <span
-                                        className={`mt-2 inline-flex rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
-                                            statusStyles[viewingInvoice.status] || statusStyles.draft
-                                        }`}
+                                        className={`mt-2 inline-flex rounded-full border px-3 py-1 text-xs font-semibold capitalize ${statusStyles[viewingInvoice.status] || statusStyles.draft
+                                            }`}
                                     >
                                         {viewingInvoice.status}
                                     </span>

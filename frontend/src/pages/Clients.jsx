@@ -10,15 +10,13 @@ import {
     X,
     Mail,
     Phone,
-    Building2,
     IndianRupee,
     LoaderCircle,
-    UserRound,
 } from "lucide-react";
 
 import api from "../services/api";
-import { useAuth } from "../context/AuthContext";
-import { useConfirmDialog } from "../context/ConfirmDialogContext";
+import { useAuth } from "../context/useAuth";
+import { useConfirmDialog } from "../context/useConfirmDialog";
 import toast from "../utils/toast.js";
 
 const emptyForm = {
@@ -55,24 +53,35 @@ export default function Clients() {
     const [editingClient, setEditingClient] = useState(null);
     const [form, setForm] = useState(emptyForm);
 
-    const loadClients = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const response = await api.get("/clients");
-            setClients(response.data.clients || []);
-        } catch (err) {
-            setError(
-                err.response?.data?.message || "Unable to load clients. Please try again."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        loadClients();
+        let cancelled = false;
+
+        const loadClients = async () => {
+            try {
+                const response = await api.get("/clients");
+
+                if (!cancelled) {
+                    setClients(response.data.clients || []);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err.response?.data?.message ||
+                        "Unable to load clients. Please try again."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void loadClients();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const filteredClients = useMemo(() => {

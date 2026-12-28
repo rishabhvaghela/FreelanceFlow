@@ -1,13 +1,10 @@
-
 import {
-    createContext,
     useCallback,
-    useContext,
     useState,
 } from "react";
-import { AlertTriangle, Info, X } from "lucide-react";
 
-const ConfirmDialogContext = createContext(null);
+import { AlertTriangle, Info, X } from "lucide-react";
+import { ConfirmDialogContext } from "./confirm-dialog-context";
 
 export function ConfirmDialogProvider({ children }) {
     const [dialog, setDialog] = useState(null);
@@ -132,16 +129,4 @@ export function ConfirmDialogProvider({ children }) {
             )}
         </ConfirmDialogContext.Provider>
     );
-}
-
-export function useConfirmDialog() {
-    const context = useContext(ConfirmDialogContext);
-
-    if (!context) {
-        throw new Error(
-            "useConfirmDialog must be used inside ConfirmDialogProvider"
-        );
-    }
-
-    return context;
 }

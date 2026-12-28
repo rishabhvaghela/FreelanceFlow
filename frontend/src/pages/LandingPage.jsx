@@ -13,7 +13,7 @@ import {
     Check,
     MoveUpRight,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import Grainient from "../components/Grainient";
 
 /* ─────────────────────────────────────

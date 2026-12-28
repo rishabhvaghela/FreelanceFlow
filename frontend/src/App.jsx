@@ -20,7 +20,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 // Lazy-loaded pages
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const PlaceholderPage = lazy(() => import("./pages/PlaceholderPage"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 
